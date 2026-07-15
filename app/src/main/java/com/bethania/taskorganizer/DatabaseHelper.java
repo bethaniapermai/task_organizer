@@ -28,7 +28,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String CREATE_TABLE = "CREATE TABLE " + TABLE + " (" +
+        db.execSQL("CREATE TABLE " + TABLE + " (" +
                 COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 COL_TITLE + " TEXT NOT NULL, " +
                 COL_DESC + " TEXT, " +
@@ -36,8 +36,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_DONE + " INTEGER DEFAULT 0, " +
                 COL_DUE + " TEXT, " +
                 COL_CATEGORY + " TEXT NOT NULL, " +
-                COL_CREATED + " TEXT NOT NULL)";
-        db.execSQL(CREATE_TABLE);
+                COL_CREATED + " TEXT NOT NULL)");
     }
 
     @Override
@@ -61,66 +60,43 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return id;
     }
 
-    public List<Task> getAllTasks(String sortBy) {
-        List<Task> tasks = new ArrayList<>();
-        String orderBy;
-        if (sortBy.equals("priority")) {
-            orderBy = "CASE " + COL_PRIORITY +
-                    " WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END";
-        } else {
-            orderBy = COL_CREATED + " DESC";
-        }
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.query(TABLE, null, null, null, null, null, orderBy);
-        if (cursor.moveToFirst()) {
-            do {
-                tasks.add(cursorToTask(cursor));
-            } while (cursor.moveToNext());
-        }
-        cursor.close();
-        db.close();
-        return tasks;
+    public List<Task> getAllTasks() {
+        return getFilteredTasks("all");
     }
 
-    public List<Task> getTasksByStatus(boolean isDone) {
+    public List<Task> getFilteredTasks(String filter) {
         List<Task> tasks = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.query(TABLE, null,
-                COL_DONE + "=?",
-                new String[]{isDone ? "1" : "0"},
-                null, null, COL_CREATED + " DESC");
-        if (cursor.moveToFirst()) {
-            do {
-                tasks.add(cursorToTask(cursor));
-            } while (cursor.moveToNext());
-        }
-        cursor.close();
-        db.close();
-        return tasks;
-    }
+        String where = null;
+        String[] args = null;
+        String orderBy = COL_CREATED + " DESC";
 
-    public List<Task> getTasksByPriority(String priority) {
-        List<Task> tasks = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(
-                "SELECT * FROM " + TABLE + " WHERE priority = ? ORDER BY createdAt DESC",
-                new String[]{priority});
-        if (cursor.moveToFirst()) {
-            do { tasks.add(cursorToTask(cursor)); } while (cursor.moveToNext());
+        switch (filter) {
+            case "pending":
+                where = COL_DONE + "=?";
+                args = new String[]{"0"};
+                break;
+            case "done":
+                where = COL_DONE + "=?";
+                args = new String[]{"1"};
+                break;
+            case "high":
+                where = COL_PRIORITY + "=? AND " + COL_DONE + "=?";
+                args = new String[]{"high", "0"};
+                orderBy = "CASE " + COL_PRIORITY +
+                        " WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END";
+                break;
+            case "Work":
+            case "Personal":
+                where = COL_CATEGORY + "=?";
+                args = new String[]{filter};
+                break;
         }
-        cursor.close();
-        db.close();
-        return tasks;
-    }
 
-    public List<Task> getTasksByCategory(String category) {
-        List<Task> tasks = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(
-                "SELECT * FROM " + TABLE + " WHERE category = ? ORDER BY createdAt DESC",
-                new String[]{category});
+        Cursor cursor = db.query(TABLE, null, where, args, null, null, orderBy);
         if (cursor.moveToFirst()) {
-            do { tasks.add(cursorToTask(cursor)); } while (cursor.moveToNext());
+            do { tasks.add(cursorToTask(cursor)); }
+            while (cursor.moveToNext());
         }
         cursor.close();
         db.close();
@@ -177,7 +153,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         task.setPriority(cursor.getString(cursor.getColumnIndexOrThrow(COL_PRIORITY)));
         task.setDone(cursor.getInt(cursor.getColumnIndexOrThrow(COL_DONE)) == 1);
         task.setDueDate(cursor.getString(cursor.getColumnIndexOrThrow(COL_DUE)));
-        task.setCategory(cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY)));
+        task.setCategory(cursor.getString(cursor.getColumnIndexOrThrow(COL_CREATED)));
         task.setCreatedAt(cursor.getString(cursor.getColumnIndexOrThrow(COL_CREATED)));
         return task;
     }

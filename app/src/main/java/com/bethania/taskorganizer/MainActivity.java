@@ -3,8 +3,6 @@ package com.bethania.taskorganizer;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
@@ -21,13 +19,16 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
     private DatabaseHelper db;
     private TaskAdapter adapter;
     private RecyclerView recyclerView;
-    private TextView tvEmpty, tvTotal, tvDone, tvPending, tvProgressPercent;
+    private TextView tvTotal, tvDone, tvPending, tvProgressPercent;
     private LinearLayout layoutEmpty, chipGroup;
     private ProgressBar progressBar;
-    private String currentSort = "date";
     private int currentTab = 0;
 
-    private final String[] chipLabels = {"All", "Pending", "Done", "High", "Work", "Personal"};
+    private final String[] chipFilters = {"all", "pending", "done", "high", "Work", "Personal"};
+    private final int[] chipIds = {
+            R.id.chipAll, R.id.chipPending, R.id.chipDone,
+            R.id.chipHigh, R.id.chipWork, R.id.chipPersonal
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +43,6 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
         tvPending = findViewById(R.id.tvPending);
         tvProgressPercent = findViewById(R.id.tvProgressPercent);
         progressBar = findViewById(R.id.progressBar);
-        chipGroup = findViewById(R.id.chipGroup);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         setupChips();
@@ -59,37 +59,17 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
     }
 
     private void setupChips() {
-        chipGroup.removeAllViews();
-        for (int i = 0; i < chipLabels.length; i++) {
+        for (int i = 0; i < chipIds.length; i++) {
             final int index = i;
-            TextView chip = new TextView(this);
-            chip.setText(chipLabels[i]);
-            chip.setTextSize(13f);
-            chip.setPadding(40, 18, 40, 18);
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.setMarginEnd(10);
-            chip.setLayoutParams(params);
-
-            updateChipStyle(chip, i == currentTab);
+            TextView chip = findViewById(chipIds[i]);
+            if (chip == null) continue;
+            chip.setBackgroundResource(i == currentTab ? R.drawable.chip_selected : R.drawable.chip_unselected);
+            chip.setTextColor(i == currentTab ? 0xFFFFFFFF : 0xFF6B7280);
             chip.setOnClickListener(v -> {
                 currentTab = index;
                 setupChips();
                 loadTasks();
             });
-            chipGroup.addView(chip);
-        }
-    }
-
-    private void updateChipStyle(TextView chip, boolean selected) {
-        if (selected) {
-            chip.setBackgroundResource(R.drawable.chip_selected);
-            chip.setTextColor(0xFFFFFFFF);
-        } else {
-            chip.setBackgroundResource(R.drawable.chip_unselected);
-            chip.setTextColor(0xFF6B7280);
         }
     }
 
@@ -100,15 +80,7 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
     }
 
     private void loadTasks() {
-        List<Task> tasks;
-        switch (currentTab) {
-            case 1: tasks = db.getTasksByStatus(false); break;
-            case 2: tasks = db.getTasksByStatus(true); break;
-            case 3: tasks = db.getTasksByPriority("high"); break;
-            case 4: tasks = db.getTasksByCategory("Work"); break;
-            case 5: tasks = db.getTasksByCategory("Personal"); break;
-            default: tasks = db.getAllTasks(currentSort); break;
-        }
+        List<Task> tasks = db.getFilteredTasks(chipFilters[currentTab]);
 
         if (adapter == null) {
             adapter = new TaskAdapter(this, tasks, this);
@@ -130,7 +102,8 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
         tvPending.setText(String.valueOf(total - done));
         tvProgressPercent.setText(percent + "%");
 
-        ObjectAnimator anim = ObjectAnimator.ofInt(progressBar, "progress", progressBar.getProgress(), percent);
+        ObjectAnimator anim = ObjectAnimator.ofInt(progressBar, "progress",
+                progressBar.getProgress(), percent);
         anim.setDuration(600);
         anim.setInterpolator(new DecelerateInterpolator());
         anim.start();
@@ -153,9 +126,12 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
     @Override
     public void onDelete(Task task) {
         new AlertDialog.Builder(this)
-                .setTitle("🗑 Delete Task")
+                .setTitle("Delete Task")
                 .setMessage("Delete \"" + task.getTitle() + "\"?")
-                .setPositiveButton("Delete", (d, w) -> { db.deleteTask(task.getId()); loadTasks(); })
+                .setPositiveButton("Delete", (d, w) -> {
+                    db.deleteTask(task.getId());
+                    loadTasks();
+                })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
@@ -165,21 +141,5 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.OnTas
         task.setDone(!task.isDone());
         db.updateTask(task);
         loadTasks();
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.main_menu, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_sort_date) {
-            currentSort = "date"; loadTasks(); return true;
-        } else if (item.getItemId() == R.id.action_sort_priority) {
-            currentSort = "priority"; loadTasks(); return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 }

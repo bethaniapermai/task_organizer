@@ -2,140 +2,118 @@
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/cardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
+    android:layout_marginHorizontal="4dp"
     app:cardCornerRadius="16dp"
-    app:cardElevation="3dp"
+    app:cardElevation="2dp"
     app:cardBackgroundColor="#FFFFFF">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="14dp">
 
-        <!-- Priority bar -->
-        <View
-            android:id="@+id/viewPriorityBar"
-            android:layout_width="5dp"
-            android:layout_height="match_parent"
-            android:background="#7C3AED"/>
+        <!-- Checkbox -->
+        <CheckBox
+            android:id="@+id/cbDone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:buttonTint="#6366F1"
+            android:layout_marginEnd="10dp"/>
 
+        <!-- Content -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="horizontal"
-            android:padding="14dp"
-            android:gravity="center_vertical">
+            android:orientation="vertical">
 
-            <!-- Checkbox -->
-            <CheckBox
-                android:id="@+id/cbDone"
+            <TextView
+                android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:buttonTint="#7C3AED"/>
+                android:textColor="#1E1B4B"
+                android:textSize="14sp"
+                android:textStyle="bold"/>
 
-            <!-- Content -->
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvDesc"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="2dp"
+                android:textColor="#6B7280"
+                android:textSize="12sp"
+                android:visibility="gone"/>
+
+            <!-- Tags row -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tvTitle"
+                    android:id="@+id/tvCategory"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#1F2937"
-                    android:textSize="15sp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/tag_bg_purple"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="#6366F1"
+                    android:textSize="10sp"
                     android:textStyle="bold"/>
 
                 <TextView
-                    android:id="@+id/tvDesc"
+                    android:id="@+id/tvPriority"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="#6B7280"
-                    android:textSize="12sp"
-                    android:visibility="gone"/>
-
-                <!-- Tags row -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:id="@+id/tvEmoji"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="14sp"/>
-
-                    <TextView
-                        android:id="@+id/tvCategory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:background="@drawable/tag_bg_purple"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:textColor="#7C3AED"
-                        android:textSize="10sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:id="@+id/tvPriority"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:textSize="10sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:id="@+id/tvDueDate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:drawablePadding="3dp"
-                        android:textColor="#9CA3AF"
-                        android:textSize="10sp"
-                        android:visibility="gone"/>
-                </LinearLayout>
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textSize="10sp"
+                    android:textStyle="bold"/>
             </LinearLayout>
 
-            <!-- Action buttons -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvDueDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center">
+                android:layout_marginTop="4dp"
+                android:drawablePadding="4dp"
+                android:textColor="#9CA3AF"
+                android:textSize="11sp"
+                android:visibility="gone"/>
+        </LinearLayout>
 
-                <ImageButton
-                    android:id="@+id/btnEdit"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:background="@drawable/btn_edit_bg"
-                    android:src="@android:drawable/ic_menu_edit"
-                    android:tint="#7C3AED"
-                    android:padding="6dp"/>
+        <!-- Action buttons -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:orientation="vertical">
 
-                <ImageButton
-                    android:id="@+id/btnDelete"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/btn_delete_bg"
-                    android:src="@android:drawable/ic_menu_delete"
-                    android:tint="#EF4444"
-                    android:padding="6dp"/>
-            </LinearLayout>
+            <ImageButton
+                android:id="@+id/btnEdit"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/btn_edit_bg"
+                android:padding="6dp"
+                android:src="@android:drawable/ic_menu_edit"
+                android:tint="#6366F1"/>
+
+            <ImageButton
+                android:id="@+id/btnDelete"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="@drawable/btn_delete_bg"
+                android:padding="6dp"
+                android:src="@android:drawable/ic_menu_delete"
+                android:tint="#EF4444"/>
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

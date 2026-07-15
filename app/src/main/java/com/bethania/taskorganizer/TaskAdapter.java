@@ -9,7 +9,6 @@ import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
@@ -43,41 +42,9 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
 
         holder.tvTitle.setText(task.getTitle());
         holder.tvCategory.setText(task.getCategory());
-        holder.tvEmoji.setText(getCategoryEmoji(task.getCategory()));
-
-        // Priority badge
-        String priorityLabel;
-        int priorityColor, barColor;
-        switch (task.getPriority()) {
-            case "high":
-                priorityLabel = "🔴 HIGH";
-                priorityColor = 0xFFEF4444;
-                barColor = 0xFFEF4444;
-                break;
-            case "low":
-                priorityLabel = "🟢 LOW";
-                priorityColor = 0xFF10B981;
-                barColor = 0xFF10B981;
-                break;
-            default:
-                priorityLabel = "🟡 MED";
-                priorityColor = 0xFFF59E0B;
-                barColor = 0xFFF59E0B;
-                break;
-        }
-        holder.tvPriority.setText(priorityLabel);
-        holder.tvPriority.setTextColor(priorityColor);
-        holder.viewPriorityBar.setBackgroundColor(barColor);
-
         holder.cbDone.setChecked(task.isDone());
 
-        if (task.getDueDate() != null && !task.getDueDate().isEmpty()) {
-            holder.tvDueDate.setVisibility(View.VISIBLE);
-            holder.tvDueDate.setText("📅 " + task.getDueDate());
-        } else {
-            holder.tvDueDate.setVisibility(View.GONE);
-        }
-
+        // Description
         if (task.getDescription() != null && !task.getDescription().isEmpty()) {
             holder.tvDesc.setVisibility(View.VISIBLE);
             holder.tvDesc.setText(task.getDescription());
@@ -85,35 +52,45 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
             holder.tvDesc.setVisibility(View.GONE);
         }
 
-        if (task.isDone()) {
-            holder.tvTitle.setPaintFlags(holder.tvTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.tvTitle.setAlpha(0.45f);
-            holder.cardView.setAlpha(0.75f);
+        // Due date
+        if (task.getDueDate() != null && !task.getDueDate().isEmpty()) {
+            holder.tvDueDate.setVisibility(View.VISIBLE);
+            holder.tvDueDate.setText("📅 " + task.getDueDate());
         } else {
-            holder.tvTitle.setPaintFlags(holder.tvTitle.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
-            holder.tvTitle.setAlpha(1f);
-            holder.cardView.setAlpha(1f);
+            holder.tvDueDate.setVisibility(View.GONE);
         }
 
-        holder.cbDone.setOnClickListener(v -> {
-            holder.itemView.animate().scaleX(0.95f).scaleY(0.95f).setDuration(100)
-                    .withEndAction(() -> holder.itemView.animate().scaleX(1f).scaleY(1f).setDuration(100).start())
-                    .start();
-            listener.onToggle(task);
-        });
+        // Priority tag
+        switch (task.getPriority()) {
+            case "high":
+                holder.tvPriority.setText("🔴 HIGH");
+                holder.tvPriority.setTextColor(0xFFEF4444);
+                holder.tvPriority.setBackgroundResource(0);
+                break;
+            case "medium":
+                holder.tvPriority.setText("🟡 MED");
+                holder.tvPriority.setTextColor(0xFFF59E0B);
+                break;
+            default:
+                holder.tvPriority.setText("🟢 LOW");
+                holder.tvPriority.setTextColor(0xFF10B981);
+                break;
+        }
+
+        // Strike through if done
+        if (task.isDone()) {
+            holder.tvTitle.setPaintFlags(
+                    holder.tvTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.tvTitle.setAlpha(0.5f);
+        } else {
+            holder.tvTitle.setPaintFlags(
+                    holder.tvTitle.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+            holder.tvTitle.setAlpha(1f);
+        }
+
+        holder.cbDone.setOnClickListener(v -> listener.onToggle(task));
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(task));
         holder.btnDelete.setOnClickListener(v -> listener.onDelete(task));
-    }
-
-    private String getCategoryEmoji(String category) {
-        switch (category) {
-            case "Work": return "💼";
-            case "Study": return "📚";
-            case "Health": return "💪";
-            case "Shopping": return "🛍";
-            case "Personal": return "👤";
-            default: return "✨";
-        }
     }
 
     @Override
@@ -125,11 +102,9 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTitle, tvDesc, tvCategory, tvPriority, tvDueDate, tvEmoji;
+        TextView tvTitle, tvDesc, tvCategory, tvPriority, tvDueDate;
         CheckBox cbDone;
         ImageButton btnEdit, btnDelete;
-        View viewPriorityBar;
-        CardView cardView;
 
         ViewHolder(View itemView) {
             super(itemView);
@@ -138,12 +113,9 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
             tvCategory = itemView.findViewById(R.id.tvCategory);
             tvPriority = itemView.findViewById(R.id.tvPriority);
             tvDueDate = itemView.findViewById(R.id.tvDueDate);
-            tvEmoji = itemView.findViewById(R.id.tvEmoji);
             cbDone = itemView.findViewById(R.id.cbDone);
             btnEdit = itemView.findViewById(R.id.btnEdit);
             btnDelete = itemView.findViewById(R.id.btnDelete);
-            viewPriorityBar = itemView.findViewById(R.id.viewPriorityBar);
-            cardView = itemView.findViewById(R.id.cardView);
         }
     }
 }
